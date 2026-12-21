@@ -1,11 +1,18 @@
+
 pipeline {
     agent any
 
-
     stages {
-        stage('Git Checkout') {
+
+        stage('Checkout SCM') {
             steps {
                 checkout scm
+            }
+        }
+
+        stage('Git Checkout') {
+            steps {
+                echo 'Source code retrieved successfully'
             }
         }
 
@@ -29,7 +36,10 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     dir('backend') {
-                        sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
+                        sh '''
+                            ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
+                            -Dsonar.projectKey=DevOps-AppGestionDesProjets
+                        '''
                     }
                 }
             }
@@ -37,7 +47,7 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
-                timeout(time: 5, unit: 'MINUTES') {
+                timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
             }
@@ -47,6 +57,15 @@ pipeline {
             steps {
                 dir('backend') {
                     sh './mvnw package -DskipTests'
+                }
+            }
+        }
+
+        stage('Build Frontend') {
+            steps {
+                dir('frontend') {
+                    sh 'npm install'
+                    sh 'npm run build'
                 }
             }
         }
