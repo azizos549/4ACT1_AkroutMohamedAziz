@@ -29,7 +29,7 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     dir('backend') {
-                        sh './mvnw sonar:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
+                        sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
                     }
                 }
             }
