@@ -104,6 +104,7 @@ pipeline {
             }
         }
 
+
         stage('Deploy to Kubernetes') {
             steps {
                 sh '''
@@ -113,14 +114,7 @@ pipeline {
                     kubectl apply -f k8s/backend.yaml
                     kubectl apply -f k8s/frontend.yaml
 
-                    kubectl set image deployment/backend \
-                    backend=azizakrout07/akroutmohamedaziz_4act1_travelguard-backend:1.0 \
-                    -n devops
-
-                    kubectl set image deployment/frontend \
-                    frontend=azizakrout07/akroutmohamedaziz_4act1_travelguard-frontend:1.0 \
-                    -n devops
-
+                    kubectl rollout status deployment/mysql -n devops
                     kubectl rollout status deployment/backend -n devops
                     kubectl rollout status deployment/frontend -n devops
                 '''
