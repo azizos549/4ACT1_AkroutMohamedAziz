@@ -69,5 +69,39 @@ pipeline {
                 }
             }
         }
+
+        stage('Build Docker Images') {
+            steps {
+                sh '''
+                    docker build -t akroutmohamedaziz_4act1_travelguard-backend:1.0 ./backend
+
+                    docker build -t akroutmohamedaziz_4act1_travelguard-frontend:1.0 ./frontend
+                '''
+            }
+        }
+
+        stage('Push Docker Images') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+
+                        docker tag akroutmohamedaziz_4act1_travelguard-backend:1.0 "$DOCKER_USER/akroutmohamedaziz_4act1_travelguard-backend:1.0"
+
+                        docker tag akroutmohamedaziz_4act1_travelguard-frontend:1.0 "$DOCKER_USER/akroutmohamedaziz_4act1_travelguard-frontend:1.0"
+
+                        docker push "$DOCKER_USER/akroutmohamedaziz_4act1_travelguard-backend:1.0"
+
+                        docker push "$DOCKER_USER/akroutmohamedaziz_4act1_travelguard-frontend:1.0"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 }
