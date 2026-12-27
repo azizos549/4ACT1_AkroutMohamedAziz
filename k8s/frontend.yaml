@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,8 +16,8 @@ spec:
     spec:
       containers:
         - name: frontend
-image: azizakrout07/akroutmohamedaziz_4act1_travelguard-frontend:1.0
-imagePullPolicy: Always
+          image: azizakrout07/akroutmohamedaziz_4act1_travelguard-frontend:1.0
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
 ---
