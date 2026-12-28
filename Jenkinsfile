@@ -105,21 +105,24 @@ pipeline {
         }
 
 
-        stage('Deploy to Kubernetes') {
-            steps {
-                sh '''
-                    export KUBECONFIG=/var/lib/jenkins/.kube/config
+     stage('Deploy to Kubernetes') {
+    steps {
+        sh '''
+            export KUBECONFIG=/var/lib/jenkins/.kube/config
 
-                    kubectl apply -f k8s/mysql.yaml
-                    kubectl apply -f k8s/backend.yaml
-                    kubectl apply -f k8s/frontend.yaml
+            echo "=== Deploying MySQL ==="
+            kubectl apply -f k8s/mysql.yaml
+            kubectl rollout status deployment/mysql -n devops --timeout=180s
 
-                    kubectl rollout status deployment/mysql -n devops
-                    kubectl rollout status deployment/backend -n devops
-                    kubectl rollout status deployment/frontend -n devops
-                '''
-            }
-        }
+            echo "=== Deploying Backend ==="
+            kubectl apply -f k8s/backend.yaml
+            kubectl rollout status deployment/backend -n devops --timeout=180s
 
+            echo "=== Deploying Frontend ==="
+            kubectl apply -f k8s/frontend.yaml
+            kubectl rollout status deployment/frontend -n devops --timeout=180s
+        '''
+    }
+}
     }
 }
